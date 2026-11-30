@@ -286,6 +286,13 @@ namespace FacciStats.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("Rol")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("Usuario");
+
                     b.Property<string>("Telefono")
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
