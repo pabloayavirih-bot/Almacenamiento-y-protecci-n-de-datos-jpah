@@ -1,0 +1,14 @@
+bin/
+obj/
+logs/
+.git/
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Development.json
+*.user
+*.zip
+*.rar
+tmp/
+output/

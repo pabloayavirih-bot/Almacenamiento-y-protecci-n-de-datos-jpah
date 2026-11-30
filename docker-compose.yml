@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Completa .env}
+      MYSQL_DATABASE: facci_stats_db
+      MYSQL_USER: facci_user
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Completa .env}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+  api:
+    build: .
+    image: srpalomon/faccistats:ec4
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PORT: 8080
+      ConnectionStrings__DefaultConnection: "Server=db;Port=3306;Database=facci_stats_db;User=facci_user;Password=${MYSQL_PASSWORD}"
+      MySql__Version: 8.0.36
+      Jwt__Clave: ${JWT_CLAVE:?Completa .env}
+      Cifrado__Clave: ${CIFRADO_CLAVE:?Completa .env}
+      Admin__Email: ${ADMIN_EMAIL:?Completa .env}
+      Admin__Password: ${ADMIN_PASSWORD:?Completa .env}
+      Database__AplicarMigraciones: "true"
+      Cors__Origenes__0: ${CORS_ORIGEN:-http://localhost:5173}
+    volumes:
+      - api_logs:/app/logs
+volumes:
+  mysql_data:
+  api_logs:

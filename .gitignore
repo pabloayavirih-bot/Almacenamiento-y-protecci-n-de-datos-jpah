@@ -9,3 +9,4 @@ logs/
 !.env.example
 *.zip
 *.rar
+tmp/

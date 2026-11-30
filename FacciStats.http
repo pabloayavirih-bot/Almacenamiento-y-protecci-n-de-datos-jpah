@@ -1,4 +1,29 @@
 @baseUrl = http://localhost:5000/api/v1
+@token = PEGA_AQUI_EL_TOKEN_DEL_LOGIN
+
+### Salud pública (200)
+GET http://localhost:5000/health
+
+### Login (200 o 401; sexto intento en un minuto, 429)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@faccistats.local",
+  "password": "USA_ADMIN_PASSWORD_DE_TU_ENV_LOCAL"
+}
+
+### Identidad y rol del token (200; sin token, 401)
+GET {{baseUrl}}/auth/yo
+Authorization: Bearer {{token}}
+
+### Solo administrador (usuario común: 403)
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+
+### Perfil propio o administrador; cambiar el id por otro permite demostrar 403
+GET {{baseUrl}}/usuarios/1
+Authorization: Bearer {{token}}
 
 ### Estadisticas por faccion (200)
 GET {{baseUrl}}/facciones/estadisticas
@@ -23,6 +48,7 @@ GET {{baseUrl}}/facciones/rebelde/personajes?estado=vivo&pagina=1&tamano=10
 
 ### Crear un personaje de ejemplo (201)
 POST {{baseUrl}}/personajes
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -37,6 +63,7 @@ Content-Type: application/json
 
 ### Crear un evento de ejemplo (201)
 POST {{baseUrl}}/eventos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {

@@ -74,12 +74,17 @@ builder.Services.AddOpenApi(options =>
             BearerFormat = "JWT",
             Description = "Pega el token del login, sin escribir Bearer."
         };
-        foreach (var path in document.Paths.Values)
+        foreach (var ruta in document.Paths)
         {
+            var path = ruta.Value;
             if (path.Operations is null) continue;
-            foreach (var operation in path.Operations.Values)
+            foreach (var entrada in path.Operations)
             {
-                // Las lecturas públicas funcionan también sin pulsar Authorize.
+                var operation = entrada.Value;
+                var escritura = entrada.Key.ToString().ToUpperInvariant() is "POST" or "PUT" or "DELETE";
+                var protegida = ruta.Key.StartsWith("/api/v1/usuarios", StringComparison.OrdinalIgnoreCase)
+                    || ruta.Key == "/api/v1/auth/yo" || (escritura && ruta.Key != "/api/v1/auth/login");
+                if (!protegida) continue;
                 operation.Security = [new OpenApiSecurityRequirement
                 {
                     [new OpenApiSecuritySchemeReference("Bearer", document)] = []
@@ -108,6 +113,9 @@ builder.Services.AddCors(options => options.AddPolicy("FacciStats", policy =>
 var app = builder.Build();
 if (builder.Configuration.GetValue<bool>("Database:AplicarMigraciones"))
     await InicializadorDatos.PrepararAsync(app.Services, app.Configuration);
+app.UseForwardedHeaders();
+app.UseMiddleware<ContextoPeticionMiddleware>();
+app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -118,9 +126,6 @@ if (app.Environment.IsDevelopment())
     });
 }
 app.UseRouting();
-app.UseForwardedHeaders();
-app.UseMiddleware<ContextoPeticionMiddleware>();
-app.UseExceptionHandler();
 app.UseCors("FacciStats");
 app.UseRateLimiter();
 app.UseAuthentication();

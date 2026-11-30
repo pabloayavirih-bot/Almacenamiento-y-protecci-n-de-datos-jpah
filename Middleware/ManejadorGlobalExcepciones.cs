@@ -21,7 +21,7 @@ public class ManejadorGlobalExcepciones(ILogger<ManejadorGlobalExcepciones> logg
             Instance = contexto.Request.Path,
             Extensions = { ["correlationId"] = contexto.Items["CorrelationId"] }
         }, options: (System.Text.Json.JsonSerializerOptions?)null,
-            contentType: "application/problem+json", cancellationToken: cancelacion);
+            contentType: "application/problem+json; charset=utf-8", cancellationToken: cancelacion);
         return true;
     }
 }
