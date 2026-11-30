@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,17 +8,25 @@ namespace FacciStats;
 
 [ApiController]
 [Route("api/v1/usuarios")]
+[Authorize]
 public class UsuariosController(AppDbContext db, ApiService service, CifradoService cifrado, IPasswordHasher<Usuario> hasher) : ControllerBase
 {
     private object ADto(Usuario usuario) => new { usuario.Id, usuario.Nombre, usuario.Email, Telefono = usuario.Telefono is null ? null : cifrado.Descifrar(usuario.Telefono) };
 
     [HttpGet]
+    [Authorize(Roles = "Administrador")]
     public async Task<object> Listar() => new { data = (await db.Usuarios.AsNoTracking().ToListAsync()).Select(ADto) };
 
     [HttpGet("{id:int}")]
-    public async Task<IActionResult> Uno(int id) => (await db.Usuarios.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id)) is { } usuario ? Ok(ADto(usuario)) : NotFound();
+    public async Task<IActionResult> Uno(int id)
+    {
+        if (!EsDuenioOAdministrador(id)) return Forbid();
+        var usuario = await db.Usuarios.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        return usuario is null ? NotFound() : Ok(ADto(usuario));
+    }
 
     [HttpPost]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Crear(UsuarioRequest request)
     {
         if (await db.Usuarios.AnyAsync(x => x.Email == request.Email.Trim().ToLower())) return Conflict(new { mensaje = "El correo ya existe." });
@@ -27,6 +37,7 @@ public class UsuariosController(AppDbContext db, ApiService service, CifradoServ
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Editar(int id, UsuarioRequest request)
     {
+        if (!EsDuenioOAdministrador(id)) return Forbid();
         var usuario = await db.Usuarios.FindAsync(id);
         if (usuario is null) return NotFound();
         var email = request.Email.Trim().ToLower();
@@ -40,6 +51,7 @@ public class UsuariosController(AppDbContext db, ApiService service, CifradoServ
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Eliminar(int id)
     {
         var usuario = await db.Usuarios.FindAsync(id);
@@ -48,4 +60,7 @@ public class UsuariosController(AppDbContext db, ApiService service, CifradoServ
         await db.SaveChangesAsync();
         return NoContent();
     }
+
+    private bool EsDuenioOAdministrador(int id) =>
+        User.FindFirstValue("sub") == id.ToString() || User.IsInRole("Administrador");
 }

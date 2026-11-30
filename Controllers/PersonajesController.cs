@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace FacciStats;
@@ -22,6 +23,7 @@ public class PersonajesController(AppDbContext db, ApiService service) : Control
     }
 
     [HttpPost]
+    [Authorize]
     public async Task<IActionResult> Crear(PersonajeRequest request)
     {
         var personaje = new Personaje
@@ -40,6 +42,7 @@ public class PersonajesController(AppDbContext db, ApiService service) : Control
     }
 
     [HttpPut("{id:int}")]
+    [Authorize]
     public async Task<IActionResult> Editar(int id, PersonajeRequest request)
     {
         var personaje = await db.Personajes.FindAsync(id);
@@ -56,6 +59,7 @@ public class PersonajesController(AppDbContext db, ApiService service) : Control
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize]
     public async Task<IActionResult> Eliminar(int id)
     {
         var personaje = await db.Personajes.Include(x => x.Cartas).FirstOrDefaultAsync(x => x.Id == id);

@@ -3,3 +3,9 @@ obj/
 appsettings.Development.json
 secrets.json
 *.user
+logs/
+.env
+.env.*
+!.env.example
+*.zip
+*.rar

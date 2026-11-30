@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace FacciStats;
@@ -18,6 +19,7 @@ public class CartasController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize]
     public async Task<IActionResult> Crear(CartaRequest request)
     {
         if (!await db.Personajes.AnyAsync(x => x.Id == request.PersonajeId)) return BadRequest(new { mensaje = "Personaje inexistente." });
@@ -28,6 +30,7 @@ public class CartasController(AppDbContext db) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize]
     public async Task<IActionResult> Editar(int id, CartaRequest request)
     {
         var carta = await db.Cartas.FindAsync(id);
@@ -41,6 +44,7 @@ public class CartasController(AppDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize]
     public async Task<IActionResult> Eliminar(int id)
     {
         var carta = await db.Cartas.FindAsync(id);

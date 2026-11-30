@@ -36,5 +36,6 @@ public class Usuario
     public string Nombre { get; set; } = "";
     public string Email { get; set; } = "";
     public string PasswordHash { get; set; } = "";
+    public string Rol { get; set; } = "Usuario";
     public string? Telefono { get; set; }
 }

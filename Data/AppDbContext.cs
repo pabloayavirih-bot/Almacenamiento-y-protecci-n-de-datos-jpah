@@ -50,6 +50,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         });
         modelBuilder.Entity<Usuario>(entity =>
         {
+            entity.Property(x => x.Rol).HasMaxLength(20).HasDefaultValue("Usuario").IsRequired();
             entity.Property(x => x.Email).HasMaxLength(150).IsRequired();
             entity.HasIndex(x => x.Email).IsUnique();
             entity.Property(x => x.PasswordHash).HasMaxLength(255).IsRequired();

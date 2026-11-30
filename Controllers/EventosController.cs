@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace FacciStats;
@@ -14,6 +15,7 @@ public class EventosController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> Uno(int id) => (await db.Eventos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id)) is { } evento ? Ok(evento) : NotFound();
 
     [HttpPost]
+    [Authorize]
     public async Task<IActionResult> Crear(EventoRequest request)
     {
         var evento = new Evento { Nombre = request.Nombre.Trim(), Fecha = request.Fecha, FaccionGanadora = request.FaccionGanadora.Trim() };
@@ -23,6 +25,7 @@ public class EventosController(AppDbContext db) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize]
     public async Task<IActionResult> Editar(int id, EventoRequest request)
     {
         var evento = await db.Eventos.FindAsync(id);
@@ -35,6 +38,7 @@ public class EventosController(AppDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize]
     public async Task<IActionResult> Eliminar(int id)
     {
         var evento = await db.Eventos.FindAsync(id);
