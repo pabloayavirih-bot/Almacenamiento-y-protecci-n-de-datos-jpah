@@ -8,8 +8,23 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Microsoft.AspNetCore.HttpOverrides;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog((contexto, configuracion) => configuracion
+    .ReadFrom.Configuration(contexto.Configuration).Enrich.FromLogContext());
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ManejadorGlobalExcepciones>();
+builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
+{
+    opciones.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    foreach (var red in builder.Configuration.GetSection("ProxyConfiable:Redes").Get<string[]>() ?? [])
+        opciones.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(red));
+});
+builder.Services.AddHealthChecks();
+if (int.TryParse(builder.Configuration["PORT"], out var puerto))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{puerto}");
 
 var connection = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Configura ConnectionStrings:DefaultConnection con Secret Manager o variables de entorno.");
@@ -103,9 +118,13 @@ if (app.Environment.IsDevelopment())
     });
 }
 app.UseRouting();
+app.UseForwardedHeaders();
+app.UseMiddleware<ContextoPeticionMiddleware>();
+app.UseExceptionHandler();
 app.UseCors("FacciStats");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHealthChecks("/health").AllowAnonymous().DisableRateLimiting();
 app.Run();
