@@ -56,19 +56,14 @@ directamente en MySQL; el GET autorizado devuelve el teléfono descifrado y nunc
 La prueba de error modifica solo el teléfono del usuario temporal en el MySQL de Compose para causar
 un fallo de descifrado: verifica 500 con ProblemDetails sin pila y después restaura y elimina el dato.
 
-## 4. Docker, publicación y pendientes
+### Parte 4: Docker y Render
 
-Dockerfile de dos etapas, runtime sin root, puerto 8080 y HEALTHCHECK. Compose levanta MySQL 8 y API;
-espera salud de MySQL, aplica migraciones y crea el administrador desde variables privadas.
-`.env`, `bin/`, `obj/`, `logs/` y archivos comprimidos quedan excluidos del repositorio y de la imagen.
-Los encabezados reenviados solo se aceptan desde proxies conocidos configurados.
+- Imagen pública: `docker.io/srpalomon/faccistats:ec4`.
+- Docker Hub: https://hub.docker.com/r/srpalomon/faccistats
+- Render: https://faccistats-jpah-2.onrender.com
+- Health Check: https://faccistats-jpah-2.onrender.com/health
 
-Imagen pública: `docker.io/srpalomon/faccistats:ec4`.
-URL: https://hub.docker.com/r/srpalomon/faccistats
-Publicación y acceso anónimo al manifiesto verificados con HTTP 200.
-Digest final: `sha256:01ea4e450fb59c77fe06a24df3fbb2c86a578355a17bcbf8f19fe81f8da8114f`.
-API y MySQL de Compose en estado healthy; `/health` local devuelve 200. Compilación sin advertencias.
-Render: cuenta disponible; pendiente de crear MySQL gratuito en la nube y verificar URL `/health` con 200.
-El acceso automático al navegador integrado falló con `failed to write kernel assets: El sistema no puede encontrar la ruta especificada. (os error 3)`.
-No se declara completo el despliegue sin esas comprobaciones. `/health` indica vida del proceso HTTP.
-Commits separados por partes 1, 2, 3 y 4. La defensa individual y el cambio en vivo corresponden al estudiante.
+Se desplegó correctamente la API en Render utilizando Docker Hub y una base de datos MySQL alojada en Railway. Se verificó que `/health` responde HTTP 200, que las consultas recuperan información de la base de datos y que el login devuelve un token JWT válido.
+
+También se comprobó que CORS permite únicamente el origen configurado y que los errores internos se registran mediante Serilog, devolviendo ProblemDetails sin exponer la pila de llamadas.
+
